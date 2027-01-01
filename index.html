@@ -3217,6 +3217,8 @@ const LEVELS = [
 const BOT_PHOTOS = {};
 const DEFAULT_BOTS = [];
 function allBots() { return [...DEFAULT_BOTS.map(b => ({ ...b, photo: BOT_PHOTOS[b.id] || null, builtin: true })), ...S.bots]; }
+// The Results tab is only for signed-in club owners (owner: true on the profile, set by hand in Firestore).
+function canResults() { return S.mode === 'online' && !!(S.me && S.me.owner === true); }
 function isClubOwner() { return S.mode === 'local' || !!(S.me && S.me.owner === true); }
 function uini(uid) { const p = uid === S.uid ? S.me : S.profiles[uid]; if (p && p.photo) return `<img class="uimg" src="${esc(p.photo)}" alt="">`; return esc(((p && p.username) || pname(uid) || '?')[0].toUpperCase()); }
 function avatar(name, photo, size) {
@@ -3552,7 +3554,7 @@ function renderBar() {
       <button data-act="nav" data-v="tours" ${navv === 'tours' ? 'aria-current="page"' : ''}>Tournaments</button>
       <button data-act="nav" data-v="friends" ${navv === 'friends' ? 'aria-current="page"' : ''}>Friends${b.fr ? `<span class="dot">${b.fr}</span>` : ''}</button>
       ${S.mode === 'online' ? `<button data-act="nav" data-v="chat" ${navv === 'chat' ? 'aria-current="page"' : ''}>EIS Chat${chatUnreadCount() ? `<span class="dot">${chatUnreadCount()}</span>` : ''}</button>` : ''}
-      <button data-act="nav" data-v="results" ${navv === 'results' ? 'aria-current="page"' : ''}>Results</button>
+      ${canResults() ? `<button data-act="nav" data-v="results" ${navv === 'results' ? 'aria-current="page"' : ''}>Results</button>` : ''}
     </nav>`}
     ${me ? `<button class="me-chip" data-act="account" style="background:none;border:0;cursor:pointer;padding:0" aria-label="Account"><span class="av">${uini(S.uid)}</span><span class="nm">${esc(me.username)}</span><span class="rt pill mono" title="${CAT_NAME[cat]} rating">${CAT_NAME[cat]} ${rating(S.uid, cat)}</span></button>` : ''}
     ${me ? `<button class="iconbtn ${v === 'settings' ? 'on' : ''}" data-act="nav" data-v="settings" aria-label="Settings" title="Settings">${ICON_GEAR}</button>` : ''}
@@ -3575,6 +3577,7 @@ function renderNow() {
   else if (!S.profilesLoaded) { main.innerHTML = `<div class="splash"><div class="stack" style="align-items:center"><h2>Loading players…</h2><p class="muted small">${navigator.onLine === false ? "You're offline." : 'No internet?'}</p><button class="btn" data-act="off-open">📴 Offline Mode</button></div></div>`; mountedKey = null; return; }
   if (!OFFLINE_VIEWS.includes(view) && S.uid && S.profilesLoaded && !S.me) { try { localStorage.removeItem(SESSION_KEY); } catch (e) {} S.uid = null; view = 'auth'; }
   if (view === 'local' && !S.local) view = 'play';
+  if (view === 'results' && !canResults()) { go('play'); return; }
   const V = VIEWS[view] || VIEWS.play;
   const key = view + ':' + (S.route.id || '');
   if (key !== mountedKey) { mountedKey = key; lastSig = null; main.innerHTML = V.html(); V.mount && V.mount(); window.scrollTo(0, 0); }
@@ -5442,7 +5445,7 @@ async function sendChallenge(to, tc) {
 
 
 /* ---------- Offline Mode + EIS Clock ---------- */
-const OFFLINE_VIEWS = ['offline', 'clock', 'local', 'planner', 'results'];
+const OFFLINE_VIEWS = ['offline', 'clock', 'local', 'planner'];
 try { if (!S.bots.length) S.bots = JSON.parse(localStorage.getItem('eis-bots-cache') || '[]') || []; } catch (e) {}
 function cacheBots() { try { localStorage.setItem('eis-bots-cache', JSON.stringify(S.bots.slice(0, 40))); } catch (e) {} }
 VIEWS.offline = {
