@@ -5400,7 +5400,7 @@ const HB_KEY = 'eis-home-board';
 const HB = Object.assign({ next: null, past: [], denied: false, files: {}, all: false }, (() => { try { const c = JSON.parse(lsGet(HB_KEY) || '{}') || {}; return { next: c.next || null, past: Array.isArray(c.past) ? c.past : [] }; } catch (e) { return {}; } })());
 
 Object.assign(AR, {
-  'Next tournament': 'البطولة الجاية', 'Past results': 'نتايج البطولات اللي فاتت', 'Edit': 'تعديل', 'Add a PDF': 'ضيف PDF', 'Date to be announced': 'المعاد هيتحدد قريب', 'time to be announced': 'الساعة هتتحدد قريب', '(Cairo time)': '(بتوقيت القاهرة)',
+  'Next tournament': 'البطولة الجاية', 'Past tournament results': 'نتايج البطولات اللي فاتت', 'Edit': 'تعديل', 'Add a PDF': 'ضيف PDF', 'Date to be announced': 'المعاد هيتحدد قريب', 'time to be announced': 'الساعة هتتحدد قريب', '(Cairo time)': '(بتوقيت القاهرة)',
   'Registration closes in': 'التسجيل هيقفل بعد', 'days': 'يوم', 'hours': 'ساعة', 'minutes': 'دقيقة', 'seconds': 'ثانية', 'Registration closes:': 'التسجيل هيقفل:', 'Registration closed:': 'التسجيل قفل:',
   'Registration is open. The closing time will be announced.': 'التسجيل مفتوح. معاد القفل هيتحدد قريب.', 'Registration is closed.': 'التسجيل قفل.', 'The sign-up form will appear here soon.': 'فورم التسجيل هتظهر هنا قريب.', 'The tournament has started.': 'البطولة بدأت.',
   'Sign up': 'سجّل اسمك', 'Sign up for the tournament': 'سجّل في البطولة', 'See who signed up': 'شوف مين سجّل', 'Open the tournament': 'افتح البطولة', 'The next tournament will be announced here.': 'البطولة الجاية هتتعلن هنا.', 'No past results yet.': 'لسه مفيش نتايج.',
@@ -5462,7 +5462,7 @@ function hbTick() {
   });
 }
 function hbPastHTML() {
-  const L = hbPast(), can = hbCan(), head = `<div class="spread"><h2 style="margin:0">Past results</h2>${can ? '<button class="btn sm" data-hb="add">Add a PDF</button>' : ''}</div>`;
+  const L = hbPast(), can = hbCan(), head = `<div class="spread"><h2 style="margin:0">Past tournament results</h2>${can ? '<button class="btn sm" data-hb="add">Add a PDF</button>' : ''}</div>`;
   if (!L.length) return `<section class="card stack">${head}<div class="empty">No past results yet.</div></section>`;
   const top = L[0], f = hbFile(top, true), pic = f && f.img && f.img.split('|')[0];
   const row = r => `<div class="li"><div class="grow"><div class="t" data-notr dir="auto">${esc(r.title)}</div><div class="small muted"><span data-notr>${esc(hbDay(r.date))}</span>${r.winner ? `<br><span>Winner:</span> <b data-notr dir="auto">${esc(r.winner)}</b>` : ''}</div></div><button class="btn sm ${r === top ? 'primary' : ''}" data-hb="open" data-id="${esc(r.id)}">Open PDF</button>${can ? `<button class="btn sm" data-hb="del" data-id="${esc(r.id)}" aria-label="Remove" title="Remove">✕</button>` : ''}</div>`;
