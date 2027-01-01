@@ -280,7 +280,11 @@ body.ckmode{overflow:hidden}body.ckmode #bar,body.ckmode #toast{display:none}bod
 .rp-grid{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}@media (max-width:860px){.rp-grid{grid-template-columns:minmax(0,1fr)}}
 @media (min-width:861px){.rp-side{position:sticky;top:76px}}
 .rp-po{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}.rp-po>b:last-child{text-align:end}@media (max-width:620px){.rp-po{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
-#rp-prev canvas{display:block;width:100%;height:auto;border:1px solid var(--line)}
+#rp-prev canvas{display:block;width:100%;height:auto;outline:1px solid var(--line)}
+#rp-stale:empty{display:none}
+.rp-page{position:relative;direction:ltr}.rp-hits button{position:absolute;padding:0;margin:0;border:0;border-radius:3px;background:transparent;cursor:text}
+.rp-hits button:hover,.rp-hits button:focus-visible{outline:2px solid #3b82f6;background:rgba(59,130,246,.16)}.rp-hits button.done{box-shadow:0 1.5px 0 #3b82f6}.rp-hits button.gone{outline:1.5px dashed #3b82f6}.rp-hits button.on{outline:2px solid #3b82f6}
+.rp-ed{position:absolute;left:0;right:0;z-index:5;display:flex;flex-direction:column;gap:8px;padding:10px;border-radius:12px;background:var(--surface);border:2px solid #3b82f6;box-shadow:0 10px 30px rgba(0,0,0,.3)}.rp-ed input{width:100%;font-size:16px}
 .nav button{white-space:nowrap}@media (min-width:721px) and (max-width:1080px){.nav{gap:0;margin-left:0}.nav button{padding-inline:9px}.me-chip .rt{display:none}}@media (max-width:420px){.nav{padding-inline:4px}.nav button{flex:1 1 auto;font-size:.78rem;padding-inline:2px}}
 /* captured pieces */
 .wcol{display:flex;flex-direction:column;min-width:0;gap:1px}
@@ -5009,8 +5013,8 @@ VIEWS.friends = {
 /* ---------- results PDF maker ---------- */
 /* Two layouts copied from the club's results PDFs: "rounds" (New Year's Eve Friendly) and "simple" (A7SAN WA7ED). Sizes are in PDF points, y runs up from the bottom of an A4 page. */
 const RP_THEMES = {
-  navy: { name: 'Navy and gold', note: "Like the New Year's Eve Friendly PDF", bg: '#F7EED8', head: '#12122B', gold: '#F5BE3C', soft: '#C9C9DA', muted: '#5F6660', ink: '#1A1A1A' },
-  green: { name: 'Green and gold', note: 'Like the A7SAN WA7ED PDF', bg: '#F5F1E8', head: '#1F4E3D', gold: '#E8B04B', soft: '#D5E0DA', muted: '#5F665F', ink: '#1C1C1C' },
+  navy: { name: 'Navy and gold', bg: '#F7EED8', head: '#12122B', gold: '#F5BE3C', soft: '#C9C9DA', muted: '#5F6660', ink: '#1A1A1A' },
+  green: { name: 'Green and gold', bg: '#F5F1E8', head: '#1F4E3D', gold: '#E8B04B', soft: '#D5E0DA', muted: '#5F665F', ink: '#1C1C1C' },
 };
 const RP_TABLE = { bar: '#172943', teal: '#008C95', alt: '#F2F6FA', white: '#FFFFFF' };
 const RP_PW = 595.28, RP_PH = 841.89, RP_X = 48, RP_W = 499.28, RP_BOTTOM = 24;
@@ -5031,7 +5035,7 @@ Object.assign(AR, {
   'Results': 'النتايج', 'Results PDF': 'نتايج PDF', 'Turn your results into a PDF': 'حوّل نتايج البطولة لـ PDF', 'Start a new one': 'ابدأ واحد جديد', 'Tournament': 'البطولة', 'Club name': 'اسم النادي',
   'Format and time control': 'النظام والتوقيت', 'Add player': 'ضيف لعيب', 'Match results': 'نتايج الماتشات', 'Fill in the matches automatically, then tap who won. Points and places are worked out for you.': 'املا الماتشات أوتوماتيك، وبعدين دوس على اللي كسب. النقط والترتيب هيتحسبوا لوحدهم.',
   'Fill round robin': 'املا دوري من دور واحد', 'Fill double round robin': 'املا دوري من دورين', 'Add match': 'ضيف ماتش', 'Add round': 'ضيف جولة', 'No matches in this round yet.': 'لسه مفيش ماتشات في الجولة دي.',
-  'Look': 'الشكل', 'Colours': 'الألوان', 'Navy and gold': 'كحلي ودهبي', 'Green and gold': 'أخضر ودهبي', "Like the New Year's Eve Friendly PDF": "زي PDF ودية رأس السنة", 'Like the A7SAN WA7ED PDF': 'زي PDF أحسن واحد',
+  'Look': 'الشكل', 'Colours': 'الألوان', 'Navy and gold': 'كحلي ودهبي', 'Green and gold': 'أخضر ودهبي',
   'Tables': 'الجداول', 'Round by round': 'جولة بجولة', 'Points in every round': 'النقط في كل جولة', 'Totals only': 'المجموع بس', 'Total points and matches played': 'مجموع النقط وعدد الماتشات', 'Small note at the bottom (optional)': 'ملحوظة صغيرة تحت (اختياري)',
   'Your PDF': 'الـ PDF بتاعك', 'Download PDF': 'نزّل PDF', 'Share PDF': 'ابعت الـ PDF', 'Send results as text': 'ابعت النتايج كلام', 'Before you can download:': 'قبل ما تنزّل:',
   'Share PDF lets you pick WhatsApp and send the file straight away.': 'زرار ابعت الـ PDF بيخليك تختار واتساب وتبعت الملف على طول.', 'To share the PDF, download it, then attach it in WhatsApp like any other file.': 'عشان تبعت الـ PDF، نزّله وبعدين ابعته على واتساب زي أي ملف.',
@@ -5040,7 +5044,11 @@ Object.assign(AR, {
   'are still level after the playoff. Play another one. Enter their deciding playoff match.': 'لسه متعادلين بعد الماتش الفاصل. العبوا واحد كمان واكتب نتيجته.', 'are still level after the playoff. Play another one. Enter their mini round robin playoff: everyone plays everyone once.': 'لسه متعادلين بعد الفاصل. العبوا دوري صغير كمان: كل واحد يلعب مع التاني مرة.', 'Playoff points:': 'نقط الفاصل:',
   'PDF downloaded. You can now send it to anyone.': 'الـ PDF نزل. تقدر تبعته لأي حد.', "Sharing didn't work here. Download the PDF and attach it instead.": 'الإرسال ما اشتغلش هنا. نزّل الـ PDF وابعته كملف.', "Couldn't make the PDF on this device.": 'ماعرفناش نعمل الـ PDF على الجهاز ده.', 'Write the player names first.': 'اكتب أسماء اللعيبة الأول.',
   'Replace the matches?': 'تغيّر الماتشات؟', 'The results you already entered will be cleared.': 'النتايج اللي كتبتها هتتمسح.', 'Replace matches': 'غيّر الماتشات', 'Its results will be cleared.': 'نتايجها هتتمسح.', 'Remove round': 'شيل الجولة', 'Remove player': 'شيل اللعيب',
-  'Start a new results PDF?': 'تبدأ PDF نتايج جديد؟', 'The matches are cleared. The player names, club name and colours stay.': 'الماتشات هتتمسح. أسماء اللعيبة واسم النادي والألوان هيفضلوا.', 'Start new': 'ابدأ جديد',
+  'Start a new results PDF?': 'تبدأ PDF نتايج جديد؟', 'The matches and hand edits are cleared. The player names, club name and colours stay.': 'الماتشات والتعديلات اللي كتبتها بإيدك هتتمسح. أسماء اللعيبة واسم النادي والألوان هيفضلوا.', 'Start new': 'ابدأ جديد',
+  '✏️ Tap any text in the PDF to change it.': '✏️ دوس على أي كلام في الـ PDF عشان تغيّره.', "This changes only that one place. To change a player's name everywhere, use Players.": 'التغيير بيحصل في المكان ده بس. عشان تغيّر اسم لعيب في كل حتة، غيّره من اللعيبة.',
+  '↩ Undo': '↩ رجّع', 'Done': 'تمام', 'Remove all hand edits': 'شيل كل التعديلات', 'Use automatic text': 'رجّع الكلام الأصلي', 'Text in the PDF': 'الكلام في الـ PDF', 'Hand edits removed. Tap Undo to bring them back.': 'التعديلات اتشالت. دوس رجّع عشان ترجعها.',
+  'Check your hand edits. The results or details changed after you typed them.': 'راجع تعديلاتك. النتايج أو البيانات اتغيرت بعد ما كتبتها.', 'You typed': 'إنت كتبت', 'The automatic text is now': 'الكلام الأصلي بقى', 'Keep mine': 'سيب بتاعي', '(nothing)': '(فاضي)',
+  "These hand edits aren't showing, because that text isn't in the PDF now. They come back if it does.": 'التعديلات دي مش باينة، عشان الكلام ده مش في الـ PDF دلوقتي. هترجع لو رجع.',
 });
 AR_RX.unshift(
   [/^(\d+) match(?:es)? still needs? a result\. Remove any match that wasn't played\.$/, (m, a) => `لسه فيه ${a} ماتش من غير نتيجة. شيل أي ماتش ما اتلعبش.`], [/^(\d+) match(?:es)? needs? two different players\.$/, (m, a) => `فيه ${a} ماتش محتاج لعيبين مختلفين.`],
@@ -5051,9 +5059,11 @@ AR_RX.unshift(
 const RP_KEY = 'eis-results-draft';
 const RP_LINES = ['Round robin on chess.com, Blitz 5 + 3', 'Double round robin on chess.com, Blitz 5 + 3'];
 function rpToday() { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
-function rpNew(players) { return { club: 'EIS Chess Club', name: '', date: rpToday(), line: RP_LINES[0], theme: 'navy', layout: 'rounds', note: '', players: players || [{ id: 'p' + rid(6), name: '' }, { id: 'p' + rid(6), name: '' }], rounds: [[]], playoff: {} }; }
+function rpNew(players) { return { club: 'EIS Chess Club', name: '', date: rpToday(), line: RP_LINES[0], theme: 'navy', layout: 'rounds', note: '', players: players || [{ id: 'p' + rid(6), name: '' }, { id: 'p' + rid(6), name: '' }], rounds: [[]], playoff: {}, edits: {}, log: [] }; }
 let RP = (() => { try { const d = JSON.parse(lsGet(RP_KEY) || 'null'); return d && Array.isArray(d.players) && Array.isArray(d.rounds) ? { ...rpNew(), ...d } : null; } catch (e) { return null; } })() || rpNew();
 const rpSave = () => lsSet(RP_KEY, JSON.stringify(RP));
+/* Text typed over the PDF by hand: key -> { from: the automatic text at that moment, to: what was typed }. RP.log remembers earlier versions for Undo. */
+const rpVal = (k, auto) => RP.edits[k] ? RP.edits[k].to : auto;
 const rpPlayers = () => RP.players.filter(p => p.name.trim());
 const rpName = id => { const p = RP.players.find(x => x.id === id); return p ? p.name.trim() : ''; };
 const rpNum = n => String(Math.round(n * 10) / 10);
@@ -5063,7 +5073,7 @@ const rpPl = (n, one, many) => `${n} ${n === 1 ? one : many || one + 's'}`;
 function rpCompute() {
   const ps = rpPlayers(), ids = new Set(ps.map(p => p.id)), rows = {}, matches = [], problems = [], ties = [];
   const rounds = RP.rounds.map((ms, i) => ({ ms, n: i + 1 })).filter(r => r.ms.length);
-  const R = rounds.length; let missing = 0, broken = 0;
+  const R = rounds.length, seen = {}; let missing = 0, broken = 0;
   for (const p of ps) rows[p.id] = { id: p.id, name: p.name.trim(), pts: 0, played: 0, w: 0, d: 0, l: 0, by: Array(R).fill(null), busy: Array(R).fill(false) };
   rounds.forEach((rd, ri) => rd.ms.forEach(m => {
     if (!ids.has(m.a) || !ids.has(m.b) || m.a === m.b) { broken++; return; }
@@ -5071,7 +5081,8 @@ function rpCompute() {
     if (!m.r) { missing++; return; }
     const sa = m.r === 'a' ? 1 : m.r === 'd' ? .5 : 0;
     for (const [k, s] of [[m.a, sa], [m.b, 1 - sa]]) { const r = rows[k]; r.pts += s; r.played++; r.by[ri] = (r.by[ri] || 0) + s; if (s === 1) r.w++; else if (s) r.d++; else r.l++; }
-    matches.push({ round: ri + 1, win: m.r === 'b' ? m.b : m.a, lose: m.r === 'b' ? m.a : m.b, draw: m.r === 'd', a: m.a, b: m.b, sa });
+    const pair = `m:${ri + 1}:${[m.a, m.b].sort().join('~')}`; seen[pair] = (seen[pair] || 0) + 1;
+    matches.push({ id: pair + ':' + seen[pair], round: ri + 1, win: m.r === 'b' ? m.b : m.a, lose: m.r === 'b' ? m.a : m.b, draw: m.r === 'd', a: m.a, b: m.b, sa });
   }));
   
   /* Club tie rules: 1) points in the main-tournament matches between the tied players (for two players, their head-to-head); anyone still level is compared again the same way;
@@ -5094,7 +5105,7 @@ function rpCompute() {
     split(g, t.pts).forEach(x => byPlayoff(x, n + 1));
   };
   const all = {}; Object.values(rows).forEach(r => { all[r.id] = r.pts; }); split(Object.values(rows), all).forEach(byMain);
-  if (!RP.name.trim()) problems.push('Write the tournament name.');
+  if (!RP.name.trim() && !RP.edits.title) problems.push('Write the tournament name.');
   if (ps.length < 2) problems.push('Add at least two players.');
   const nm = ps.map(p => p.name.trim().toLowerCase()); if (new Set(nm).size < nm.length) problems.push('Two players have the same name.');
   if (broken) problems.push(`${rpPl(broken, 'match', 'matches')} need${broken === 1 ? 's' : ''} two different players.`);
@@ -5118,24 +5129,25 @@ function rpByeText(C) {
 
 /* page drawing: a list of boxes and text per page, used by both the preview and the PDF */
 function rpPages(C) {
-  const th = RP_THEMES[RP.theme] || RP_THEMES.navy, full = RP.layout !== 'simple', X = RP_X, W = RP_W, pages = []; let ops, y;
+  const th = RP_THEMES[RP.theme] || RP_THEMES.navy, full = RP.layout !== 'simple', X = RP_X, W = RP_W, pages = [], auto = pages.auto = {}; let ops, y;
   const box = (x, top, w, h, c) => ops.push({ k: 'r', x, y: top - h, w, h, c });
-  const text = (s, x, yy, size, bold, c, align, max) => {
-    s = String(s); if (!s) return; let tw = rpTextW(s, size, bold); if (max && tw > max) { size = size * max / tw; tw = max; }
+  const text = (s, x, yy, size, bold, c, align, max, key) => {
+    s = String(s); const ed = key && RP.edits[key], full0 = size; if (key) { auto[key] = s; if (ed) s = ed.to; } if (!s && !ed) return; let tw = rpTextW(s, size, bold); if (max && tw > max) { size = size * max / tw; tw = max; }
     ops.push({ k: 't', s, x: align === 'c' ? x - tw / 2 : align === 'r' ? x - tw : x, y: yy, size, bold: !!bold, c, w: tw });
+    if (key) { const hw = align === 'c' && max ? max : Math.max(tw + 8, s ? 24 : 80), hh = Math.max(20, full0 * 1.3); ops[ops.length - 1].hit = { key, x: align === 'c' ? x - hw / 2 : align === 'r' ? x + 4 - hw : x - 4, y: yy + full0 * .35 + hh / 2, w: hw, h: hh }; }
   };
   const newPage = first => {
     ops = []; pages.push(ops); box(0, RP_PH, RP_PW, RP_PH, th.bg); if (first) return;
-    box(0, RP_PH, RP_PW, 52, th.head); box(0, RP_PH - 52, RP_PW, 5, th.gold); text(title, X, RP_PH - 32, 14, 1, '#FFFFFF', 'l', W); y = RP_PH - 84;
+    box(0, RP_PH, RP_PW, 52, th.head); box(0, RP_PH - 52, RP_PW, 5, th.gold); text(title, X, RP_PH - 32, 14, 1, '#FFFFFF', 'l', W, 'title'); y = RP_PH - 84;
   };
   const title = RP.name.trim() || 'TOURNAMENT NAME', T = RP_TABLE, top = C.order[0], played = C.matches.length > 0;
   newPage(true);
   /* header */
   box(0, RP_PH, RP_PW, 150, th.head); box(0, RP_PH - 150, RP_PW, 5, th.gold);
   const H = full ? { club: 790.89, ts: 28, t: 757.89, d: 726.89, wl: 651.89, wn: 616.89, wt: 591.89, tab: 565.89 } : { club: 789.89, ts: 29, t: 753.89, d: 725.89, wl: 626.89, wn: 588.89, wt: 566.89, tab: 534.89 };
-  text(RP.club.trim(), X, H.club, 13, 1, th.gold, 'l', W); text(title, X, H.t, H.ts, 1, '#FFFFFF', 'l', W);
-  text('Final results' + (rpDate() ? '  |  ' + rpDate() : ''), X, H.d, 13, 0, '#FFFFFF', 'l', W); text(RP.line.trim(), X, 707.89, 11, 0, th.soft, 'l', W);
-  text('WINNER', X, H.wl, 15, 1, th.muted); text(top && played ? top.name : 'Winner', X, H.wn, 36, 1, th.head, 'l', W); text(top && played ? rpWinLine(top) : '', X, H.wt, 13, 0, th.ink, 'l', W);
+  text(RP.club.trim(), X, H.club, 13, 1, th.gold, 'l', W, 'club'); text(title, X, H.t, H.ts, 1, '#FFFFFF', 'l', W, 'title');
+  text('Final results' + (rpDate() ? '  |  ' + rpDate() : ''), X, H.d, 13, 0, '#FFFFFF', 'l', W, 'date'); text(RP.line.trim(), X, 707.89, 11, 0, th.soft, 'l', W, 'line');
+  text('WINNER', X, H.wl, 15, 1, th.muted, 'l', W, 'wl'); text(top && played ? top.name : 'Winner', X, H.wn, 36, 1, th.head, 'l', W, 'wn'); text(top && played ? rpWinLine(top) : '', X, H.wt, 13, 0, th.ink, 'l', W, 'wt');
   /* leaderboard */
   y = H.tab;
   const sub = `Final standings. ${rpPl(C.order.length, 'player')}, ${rpPl(C.R, 'round')}, ${rpByeText(C)}.`, mid = X + W / 2;
@@ -5145,34 +5157,34 @@ function rpPages(C) {
   const cols = showR
     ? [['Rank', 24, 46, (r, i) => i + 1], ['Player', 48 + nameW / 2, nameW - 8, r => r.name], ...Array.from({ length: C.R }, (_, j) => ['R' + (j + 1), 48 + nameW + colW * (j + .5), colW - 2, r => r.by[j] == null ? (r.busy[j] ? '-' : 'bye') : rpNum(r.by[j])]), ['Total points', W - 47, 90, r => rpNum(r.pts), 1]]
     : [['Rank', 36.9, 66, (r, i) => i + 1], ['Player', 160.93, 168, r => r.name], ['Total points', 306.95, 100, r => rpNum(r.pts)], ['Matches played', 432.55, 120, r => r.played]];
-  const standHead = () => { box(X, y, W, L.hd, T.teal); cols.forEach(c => text(c[0], X + c[1], y - L.hdB, L.hdS, 1, T.white, 'c', c[2])); y -= L.hd; };
-  box(X, y, W, L.bar, T.bar); text('CHESS TOURNAMENT | LEADERBOARD', mid, y - L.barB, L.barS, 1, T.white, 'c'); y -= L.bar;
-  box(X, y, W, L.sub, T.white); text(sub, mid, y - L.subB, L.subS, 0, L.subC, 'c', W - 16); y -= L.sub; standHead();
+  const standHead = () => { box(X, y, W, L.hd, T.teal); cols.forEach(c => text(c[0], X + c[1], y - L.hdB, L.hdS, 1, T.white, 'c', c[2], 'h:' + c[0])); y -= L.hd; };
+  box(X, y, W, L.bar, T.bar); text('LEADERBOARD', mid, y - L.barB, L.barS, 1, T.white, 'c', W - 16, 'lb'); y -= L.bar;
+  box(X, y, W, L.sub, T.white); text(sub, mid, y - L.subB, L.subS, 0, L.subC, 'c', W - 16, 'sub'); y -= L.sub; standHead();
   C.order.forEach((r, i) => {
     if (y - L.row < RP_BOTTOM) { newPage(); standHead(); }
-    box(X, y, W, L.row, i % 2 ? T.white : T.alt); cols.forEach(c => text(c[3](r, i), X + c[1], y - L.rowB, L.rowS, c[4], th.ink, 'c', c[2])); y -= L.row;
+    box(X, y, W, L.row, i % 2 ? T.white : T.alt); cols.forEach(c => text(c[3](r, i), X + c[1], y - L.rowB, L.rowS, c[4], th.ink, 'c', c[2], `c:${r.id}:${c[0]}`)); y -= L.row;
   });
   /* match results */
   const rank = {}; C.order.forEach((r, i) => { rank[r.id] = i; }); const nm = id => rpName(id);
   const M = full ? { gap: 36, ts: 15, tab: 46, hd: 25, hdB: 16.5, hdS: 12, row: 22, rowB: 15, vB: 14, rowS: 12, vS: 11, win: 214, v: 265, opp: 316 } : { gap: 50, ts: 16, tab: 62, hd: 26, hdB: 18, hdS: 12.5, row: 28, rowB: 19, vB: 19, rowS: 13, vS: 12, win: 204.64, v: 249.64, opp: 294.64 };
-  const matchHead = () => { box(X, y, W, M.hd, T.teal); if (full) text('Round', X + 35, y - M.hdB, M.hdS, 1, T.white, 'c'); text('Winner', X + M.win, y - M.hdB, M.hdS, 1, T.white, 'r'); text('Opponent', X + M.opp, y - M.hdB, M.hdS, 1, T.white); y -= M.hd; };
-  const line = m => { text(nm(m.win), X + M.win, y - M.rowB, M.rowS, !m.draw, th.ink, 'r', full ? 140 : 190); text(m.draw ? 'drew with' : 'beat', X + M.v, y - M.vB, M.vS, 0, th.muted, 'c'); text(nm(m.lose), X + M.opp, y - M.rowB, M.rowS, 0, th.ink, 'l', 175); y -= M.row; };
+  const matchHead = () => { box(X, y, W, M.hd, T.teal); if (full) text('Round', X + 35, y - M.hdB, M.hdS, 1, T.white, 'c', 66, 'mh:round'); text('Winner', X + M.win, y - M.hdB, M.hdS, 1, T.white, 'r', full ? 140 : 190, 'mh:win'); text('Opponent', X + M.opp, y - M.hdB, M.hdS, 1, T.white, 'l', 175, 'mh:opp'); y -= M.hd; };
+  const line = m => { text(nm(m.win), X + M.win, y - M.rowB, M.rowS, !m.draw, th.ink, 'r', full ? 140 : 190, `${m.id}:${m.win}`); text(m.draw ? 'drew with' : 'beat', X + M.v, y - M.vB, M.vS, 0, th.muted, 'c', 84, m.id + ':verb'); text(nm(m.lose), X + M.opp, y - M.rowB, M.rowS, 0, th.ink, 'l', 175, `${m.id}:${m.lose}`); y -= M.row; };
   let blocks;
   if (full) { blocks = []; for (let r = 1; r <= C.R; r++) { const ms = C.matches.filter(m => m.round === r); if (ms.length) blocks.push({ r, ms }); } }
   else blocks = C.matches.map(m => m.draw && rank[m.win] > rank[m.lose] ? { ...m, win: m.lose, lose: m.win } : m).sort((a, b) => rank[a.win] - rank[b.win] || rank[a.lose] - rank[b.lose]).map(m => ({ ms: [m] }));
   if (blocks.length) {
     if (y - M.tab - M.hd - M.row * blocks[0].ms.length < RP_BOTTOM) { newPage(); y += M.gap - 12; }
-    text('Match results', X, y - M.gap, M.ts, 1, th.head); y -= M.tab; matchHead();
+    text('Match results', X, y - M.gap, M.ts, 1, th.head, 'l', W, 'mt'); y -= M.tab; matchHead();
     const room = Math.floor((RP_PH - 84 - M.hd - RP_BOTTOM) / M.row);
     blocks.forEach((b, i) => {
       for (let at = 0; at < b.ms.length; at += room) {
         const part = b.ms.slice(at, at + room), h = part.length * M.row; if (y - h < RP_BOTTOM) { newPage(); matchHead(); }
-        box(X, y, W, h, i % 2 ? T.white : T.alt); if (full) text(b.r, X + 35, y - h / 2 - 4, 12, 1, th.ink, 'c'); part.forEach(line);
+        box(X, y, W, h, i % 2 ? T.white : T.alt); if (full) text(b.r, X + 35, y - h / 2 - 4, 12, 1, th.ink, 'c', 60, 'rn:' + b.r); part.forEach(line);
       }
     });
   }
   const notes = [C.ties.some(t => t.done) ? 'Players level on points are separated by their own matches, then a playoff.' : C.usedRule ? 'Players level on points are separated by the matches between them.' : '', RP.note.trim()].filter(Boolean);
-  if (notes.length) { const o = full ? 17 : 18; if (y - o < 10) newPage(); text(notes.join(' '), X, y - o, 9, 0, th.muted, 'l', W); }
+  if (notes.length) { const o = full ? 17 : 18; if (y - o < 10) newPage(); text(notes.join(' '), X, y - o, 9, 0, th.muted, 'l', W, 'notes'); }
   return pages;
 }
 
@@ -5190,6 +5202,13 @@ function rpMask(o) {
   for (let y = 0; y < cv.height; y++) for (let x = 0; x < cv.width; x += 8) { let b = 0; for (let i = 0; i < 8; i++) if (x + i < cv.width && px[((y * cv.width) + x + i) * 4 + 3] > 127) b |= 128 >> i; hex.push((b < 16 ? '0' : '') + b.toString(16)); }
   return { w: cv.width, h: cv.height, pw: cv.width / k, ph: cv.height / k, x: o.x - pad, y: o.y - (cv.height / k - o.size * 1.15), hex: hex.join('') + '>' };
 }
+/* text with emoji goes in as a full-colour picture */
+function rpColour(o) {
+  const pad = o.size * .15, W = o.w + 2 * pad, H = o.size * 1.7, k = Math.min(6, Math.sqrt(250000 / (W * H))), cv = document.createElement('canvas'); cv.width = Math.ceil(W * k); cv.height = Math.ceil(H * k);
+  const g = cv.getContext('2d'); g.scale(k, k); g.textAlign = 'left'; g.direction = 'ltr'; g.font = rpFont(o.size, o.bold); g.fillStyle = o.c; g.fillText(o.s, pad, o.size * 1.15);
+  const px = g.getImageData(0, 0, cv.width, cv.height).data, hx = n => (n < 16 ? '0' : '') + n.toString(16), hex = [], al = []; for (let i = 0; i < px.length; i += 4) { hex.push(hx(px[i]) + hx(px[i + 1]) + hx(px[i + 2])); al.push(hx(px[i + 3])); }
+  return { w: cv.width, h: cv.height, pw: cv.width / k, ph: cv.height / k, x: o.x - pad, y: o.y - (cv.height / k - o.size * 1.15), hex: hex.join('') + '>', alpha: al.join('') + '>' };
+}
 function rpPdf(pages) {
   const objs = []; const add = s => { objs.push(s); return objs.length; };
   const f = n => String(Math.round(n * 1000) / 1000), rgb = c => [1, 3, 5].map(i => f(parseInt(c.slice(i, i + 2), 16) / 255)).join(' ');
@@ -5200,21 +5219,25 @@ function rpPdf(pages) {
   for (const ops of pages) {
     let c = ''; const im = [];
     for (const o of ops) {
+      if (o.k === 't' && !o.s) continue;
       c += rgb(o.c) + ' rg\n';
       if (o.k === 'r') c += `${f(o.x)} ${f(o.y)} ${f(o.w)} ${f(o.h)} re f\n`;
       else if (rpPlain(o.s)) c += `BT /F${o.bold ? 2 : 1} ${f(o.size)} Tf ${f(o.x)} ${f(o.y)} Td ${str(o.s)} Tj ET\n`;
+      else if (/\p{Extended_Pictographic}/u.test(o.s)) { const m = rpColour(o), head = `<< /Type /XObject /Subtype /Image /Width ${m.w} /Height ${m.h} /BitsPerComponent 8 /Filter /ASCIIHexDecode`, al = add(`${head} /ColorSpace /DeviceGray /Length ${m.alpha.length} >>\nstream\n${m.alpha}\nendstream`);
+        im.push(add(`${head} /ColorSpace /DeviceRGB /SMask ${al} 0 R /Length ${m.hex.length} >>\nstream\n${m.hex}\nendstream`)); c += `q ${f(m.pw)} 0 0 ${f(m.ph)} ${f(m.x)} ${f(m.y)} cm /I${im.length} Do Q\n`; }
       else { const m = rpMask(o); im.push(add(`<< /Type /XObject /Subtype /Image /Width ${m.w} /Height ${m.h} /ImageMask true /BitsPerComponent 1 /Decode [1 0] /Filter /ASCIIHexDecode /Length ${m.hex.length} >>\nstream\n${m.hex}\nendstream`)); c += `q ${f(m.pw)} 0 0 ${f(m.ph)} ${f(m.x)} ${f(m.y)} cm /I${im.length} Do Q\n`; }
     }
     const st = add(`<< /Length ${c.length} >>\nstream\n${c}\nendstream`);
     kids.push(add(`<< /Type /Page /Parent ${tree} 0 R /MediaBox [0 0 ${RP_PW} ${RP_PH}] /Resources << /Font << /F1 ${fonts[0]} 0 R /F2 ${fonts[1]} 0 R >> /XObject << ${im.map((n, i) => `/I${i + 1} ${n} 0 R`).join(' ')} >> >> /Contents ${st} 0 R >>`));
   }
   objs[cat - 1] = `<< /Type /Catalog /Pages ${tree} 0 R >>`; objs[tree - 1] = `<< /Type /Pages /Kids [${kids.map(k => k + ' 0 R').join(' ')}] /Count ${kids.length} >>`;
-  const info = add(`<< /Title ${utf(RP.name.trim() + ': Results')} /Author ${utf(RP.club.trim())} /Producer (EIS Chess Club) >>`);
+  const info = add(`<< /Title ${utf(rpTitle() + ': Results')} /Author ${utf(rpVal('club', RP.club.trim()))} /Producer (EIS Chess Club) >>`);
   let out = '%PDF-1.4\n'; const at = objs.map((o, i) => { const p = out.length; out += `${i + 1} 0 obj\n${o}\nendobj\n`; return p; }); const x = out.length;
   out += `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n${at.map(p => String(p).padStart(10, '0') + ' 00000 n \n').join('')}trailer\n<< /Size ${objs.length + 1} /Root ${cat} 0 R /Info ${info} 0 R >>\nstartxref\n${x}\n%%EOF\n`;
   return new Blob([out], { type: 'application/pdf' });
 }
-const rpFile = () => (RP.name.trim().replace(/[\\/:*?"<>|\u0000-\u001f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80) || 'Tournament') + ' Results.pdf';
+const rpTitle = () => rpVal('title', '').trim() || RP.name.trim();
+const rpFile = () => (rpTitle().replace(/[\\/:*?"<>|\u0000-\u001f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80) || 'Tournament') + ' Results.pdf';
 function rpMake() { const C = rpCompute(); if (C.problems.length) { rpOut(); return null; } try { return rpPdf(rpPages(C)); } catch (e) { console.warn(e); toast("Couldn't make the PDF on this device."); return null; } }
 function rpDownload() {
   const blob = rpMake(); if (!blob) return; const url = URL.createObjectURL(blob), a = document.createElement('a'); a.href = url; a.download = rpFile();
@@ -5224,10 +5247,10 @@ function rpDownload() {
 const rpCanShare = (() => { try { return !!(navigator.canShare && navigator.canShare({ files: [new File(['x'], 'x.pdf', { type: 'application/pdf' })] })); } catch (e) { return false; } })();
 async function rpShare() {
   const blob = rpMake(); if (!blob) return;
-  try { await navigator.share({ files: [new File([blob], rpFile(), { type: 'application/pdf' })], title: RP.name.trim() }); }
+  try { await navigator.share({ files: [new File([blob], rpFile(), { type: 'application/pdf' })], title: rpTitle() }); }
   catch (e) { if (!e || e.name !== 'AbortError') toast("Sharing didn't work here. Download the PDF and attach it instead."); }
 }
-function rpShareText(C) { return [`🏆 ${RP.name.trim()}: final results`, rpDate(), '', `Winner: ${C.order[0].name}`, '', ...C.order.map((r, i) => `${i + 1}. ${r.name}: ${rpNum(r.pts)}`)].join('\n'); }
+function rpShareText(C) { return [`🏆 ${rpTitle()}: final results`, rpDate(), '', `Winner: ${rpVal('wn', C.order[0].name)}`, '', ...C.order.map((r, i) => `${rpVal(`c:${r.id}:Rank`, i + 1)}. ${rpVal(`c:${r.id}:Player`, r.name)}: ${rpVal(`c:${r.id}:Total points`, rpNum(r.pts))}`)].join('\n'); }
 
 /* screen */
 const rpOpts = sel => `<option value="">Player</option>` + rpPlayers().map(p => `<option data-notr value="${esc(p.id)}" ${p.id === sel ? 'selected' : ''}>${esc(p.name.trim())}</option>`).join('');
@@ -5246,14 +5269,42 @@ function rpTiesHTML(C) {
       return `<div class="rp-m rp-po"><b data-notr>${esc(rpName(x.a))}</b><div class="rp-r">${b('a', LANG === 'ar' ? 'كسب' : 'Won', rpName(x.a) + ' won the playoff match')}${b('d', 'Draw', 'Playoff match drawn')}${b('b', LANG === 'ar' ? 'كسب' : 'Won', rpName(x.b) + ' won the playoff match')}</div><b data-notr>${esc(rpName(x.b))}</b></div>`; }).join('')}
     ${t.done && !two ? `<div class="small"><span>Playoff points:</span> <span data-notr>${esc([...t.rows].sort((a, b) => t.pts[b.id] - t.pts[a.id]).map(r => r.name + ' ' + rpNum(t.pts[r.id])).join(', '))}</span></div>` : ''}</div>`; }).join('');
 }
+/* editing the PDF by hand: tap a text in the preview, type over it */
+let rpAuto = {}, rpEd = null;
+const rpSame = (a, b) => JSON.stringify(a || null) === JSON.stringify(b || null);
+function rpLog(entry) { RP.log.push(entry); if (RP.log.length > 60) RP.log.shift(); }
+function rpPut(key, e) { if (e) RP.edits[key] = e; else delete RP.edits[key]; }
+function rpEdOpen(el) {
+  const key = el.dataset.key, page = el.closest('.rp-page'); rpEdClose(); if (!(key in rpAuto)) return; rpEd = { key, before: RP.edits[key] || null };
+  const d = document.createElement('div'); d.id = 'rp-ed'; d.className = 'rp-ed'; d.style.top = `calc(${el.style.top} + ${el.style.height} + 4px)`;
+  d.innerHTML = `<input id="rp-ed-in" type="text" dir="auto" maxlength="140" autocomplete="off" data-rp-in="edit" aria-label="Text in the PDF" value="${esc(rpVal(key, rpAuto[key]))}"><div class="row" style="gap:6px"><button class="btn sm primary" data-rp="ed-done">Done</button><button class="btn sm" data-rp="ed-cancel">Cancel</button><button class="btn sm" data-rp="ed-auto">Use automatic text</button></div>`;
+  page.append(d); rpOut(); const n = $('#rp-ed-in'); n.focus(); n.select();
+}
+function rpEdType(v) { const { key } = rpEd, to = v.replace(/[\u0000-\u001f\u007f]/g, ' '), auto = rpAuto[key]; rpPut(key, to === auto ? null : { from: auto, to }); rpSave(); rpOut(); }
+function rpEdClose(cancel) {
+  if (!rpEd) return; const { key, before } = rpEd; rpEd = null; const d = $('#rp-ed'); if (d) d.remove();
+  if (cancel) rpPut(key, before); else { const e = RP.edits[key]; if (e) { e.to = e.to.trim(); if (e.to === rpAuto[key]) rpPut(key, null); } if (!rpSame(before, RP.edits[key])) rpLog({ key, prev: before }); }
+  rpSave();
+}
+function rpEditNotes() {
+  const box = $('#rp-stale'); if (!box) return; const keys = Object.keys(RP.edits), q = s => s ? `<b data-notr dir="auto">“${esc(s)}”</b>` : '<b>(nothing)</b>';
+  $('#rp-undo').disabled = !RP.log.length; $('#rp-undo-all').disabled = !keys.length;
+  const old = keys.filter(k => k in rpAuto && rpAuto[k] !== RP.edits[k].from && !(rpEd && rpEd.key === k)), lost = keys.filter(k => !(k in rpAuto));
+  box.innerHTML = (old.length ? `<div class="banner stack" style="gap:8px"><b>Check your hand edits. The results or details changed after you typed them.</b>${old.map(k => `<div class="stack" style="gap:6px"><div><span>You typed</span> ${q(RP.edits[k].to)}<br><span>The automatic text is now</span> ${q(rpAuto[k])}</div><div class="row" style="gap:6px"><button class="btn sm" data-rp="ed-keep" data-key="${esc(k)}">Keep mine</button><button class="btn sm" data-rp="ed-drop" data-key="${esc(k)}">Use automatic text</button></div></div>`).join('')}</div>` : '')
+    + (lost.length ? `<div class="banner stack" style="gap:8px"><b>These hand edits aren't showing, because that text isn't in the PDF now. They come back if it does.</b>${lost.map(k => `<div class="spread" style="gap:6px"><span>${q(RP.edits[k].to)}</span><button class="btn sm" data-rp="ed-drop" data-key="${esc(k)}">Remove</button></div>`).join('')}</div>` : '');
+}
 function rpOut() {
   if (!$('#rp-out')) return; const C = rpCompute(), ok = !C.problems.length;
   $('#rp-ties').innerHTML = rpTiesHTML(C);
   $('#rp-out').innerHTML = `${ok ? '' : `<div class="banner"><b>Before you can download:</b><ul style="margin:4px 0 0;padding-inline-start:20px">${C.problems.map(p => `<li>${esc(p)}</li>`).join('')}</ul></div>`}
     <div class="row"><button class="btn primary lg" data-rp="download" ${ok ? '' : 'disabled'}>Download PDF</button>${rpCanShare ? `<button class="btn dark lg" data-rp="share" ${ok ? '' : 'disabled'}>Share PDF</button>` : ''}${ok ? `<a class="btn wa lg" href="https://wa.me/?text=${encodeURIComponent(rpShareText(C))}" target="_blank" rel="noopener">Send results as text</a>` : ''}</div>
     <p class="small muted" style="margin:0">${rpCanShare ? 'Share PDF lets you pick WhatsApp and send the file straight away.' : 'To share the PDF, download it, then attach it in WhatsApp like any other file.'}</p>`;
-  const pages = rpPages(C), pv = $('#rp-prev'); while (pv.children.length > pages.length) pv.lastChild.remove(); while (pv.children.length < pages.length) pv.append(document.createElement('canvas'));
-  pages.forEach((p, i) => { pv.children[i].setAttribute('role', 'img'); pv.children[i].setAttribute('aria-label', `PDF preview, page ${i + 1} of ${pages.length}`); rpDraw(pv.children[i], p, 2); });
+  const pages = rpPages(C), pv = $('#rp-prev'); rpAuto = pages.auto; rpEditNotes();
+  while (pv.children.length > pages.length) { if (pv.lastChild.contains($('#rp-ed'))) rpEdClose(); pv.lastChild.remove(); }
+  while (pv.children.length < pages.length) { const d = document.createElement('div'); d.className = 'rp-page'; d.innerHTML = '<canvas role="img"></canvas><div class="rp-hits"></div>'; pv.append(d); }
+  const pc = (n, of) => (100 * n / of).toFixed(3) + '%';
+  pages.forEach((p, i) => { const [cv, hits] = pv.children[i].children; cv.setAttribute('aria-label', `PDF preview, page ${i + 1} of ${pages.length}`); rpDraw(cv, p, 2);
+    hits.innerHTML = p.filter(o => o.hit).map(({ hit: h, s }) => `<button data-notr data-rp="ed-open" data-key="${esc(h.key)}" class="${RP.edits[h.key] ? 'done' : ''}${s ? '' : ' gone'}${rpEd && rpEd.key === h.key ? ' on' : ''}" aria-label="${esc((LANG === 'ar' ? 'عدّل: ' : 'Edit: ') + s)}" style="left:${pc(h.x, RP_PW)};top:${pc(RP_PH - h.y, RP_PH)};width:${pc(h.w, RP_PW)};height:${pc(h.h, RP_PH)}"></button>`).join(''); });
 }
 function rpRefresh(parts) {
   rpSave(); const a = document.activeElement, sel = a && a.dataset && (a.dataset.rp || a.dataset.rpIn) ? ['rp', 'rpIn', 'r', 'i', 'k', 'g', 'v', 'id'].filter(k => a.dataset[k] != null).map(k => `[data-${k === 'rpIn' ? 'rp-in' : k}="${CSS.escape(a.dataset[k])}"]`).join('') : '';
@@ -5262,7 +5313,7 @@ function rpRefresh(parts) {
 }
 VIEWS.results = {
   html() {
-    const seg = (key, list) => `<div class="seg">${list.map(([v, t, s]) => `<button data-rp="set" data-k="${key}" data-v="${v}" aria-pressed="${RP[key] === v}"><b>${t}</b><span>${s}</span></button>`).join('')}</div>`;
+    const seg = (key, list) => `<div class="seg">${list.map(([v, t, s]) => `<button data-rp="set" data-k="${key}" data-v="${v}" aria-pressed="${RP[key] === v}"><b>${t}</b>${s ? `<span>${s}</span>` : ''}</button>`).join('')}</div>`;
     const field = (k, label, type, ph) => `<div class="field"><label class="label" for="rp-${k}">${label}</label><input id="rp-${k}" type="${type}" maxlength="90" data-rp-in="${k}" value="${esc(RP[k])}" placeholder="${esc(ph || '')}"></div>`;
     return `<div class="stack"><div class="spread"><div><span class="label">Results PDF</span><h1>Turn your results into a PDF</h1></div><button class="btn" data-rp="new">Start a new one</button></div>
       <div class="grid2 rp-grid"><div class="stack">
@@ -5272,14 +5323,23 @@ VIEWS.results = {
         <section class="card stack"><h2 style="margin:0">Match results</h2><p class="small muted" style="margin:0">Fill in the matches automatically, then tap who won. Points and places are worked out for you.</p>
           <div class="row"><button class="btn sm" data-rp="fill" data-d="0">Fill round robin</button><button class="btn sm" data-rp="fill" data-d="1">Fill double round robin</button></div>
           <div class="stack" id="rp-matches">${rpMatchesHTML()}</div><div><button class="btn sm" data-rp="r-add">Add round</button></div><div class="stack" id="rp-ties"></div></section>
-        <section class="card stack"><h2 style="margin:0">Look</h2><div class="label">Colours</div>${seg('theme', Object.entries(RP_THEMES).map(([k, t]) => [k, t.name, t.note]))}
+        <section class="card stack"><h2 style="margin:0">Look</h2><div class="label">Colours</div>${seg('theme', Object.entries(RP_THEMES).map(([k, t]) => [k, t.name]))}
           <div class="label">Tables</div>${seg('layout', [['rounds', 'Round by round', 'Points in every round'], ['simple', 'Totals only', 'Total points and matches played']])}${field('note', 'Small note at the bottom (optional)', 'text')}</section>
-      </div><div class="stack rp-side"><section class="card stack"><h2 style="margin:0">Your PDF</h2><div class="stack" id="rp-out"></div><div class="stack" id="rp-prev"></div></section></div></div></div>`;
+      </div><div class="stack rp-side"><section class="card stack"><h2 style="margin:0">Your PDF</h2><div class="stack" id="rp-stale"></div><div class="stack" id="rp-out"></div>
+          <div class="stack" style="gap:8px"><b>✏️ Tap any text in the PDF to change it.</b><p class="small muted" style="margin:0">This changes only that one place. To change a player's name everywhere, use Players.</p><div class="row" style="gap:6px"><button class="btn sm" id="rp-undo" data-rp="ed-undo">↩ Undo</button><button class="btn sm" id="rp-undo-all" data-rp="ed-clear">Remove all hand edits</button></div></div><div class="stack" id="rp-prev"></div></section></div></div></div>`;
   },
-  mount() { rpOut(); },
+  mount() { rpEd = null; rpOut(); },
   update() {},
 };
 const RP_DO = {
+  'ed-open': el => rpEdOpen(el),
+  'ed-done': () => { rpEdClose(); rpOut(); },
+  'ed-cancel': () => { rpEdClose(true); rpOut(); },
+  'ed-auto': () => { if (!rpEd) return; rpPut(rpEd.key, null); rpEdClose(); rpOut(); },
+  'ed-undo': () => { rpEdClose(); const u = RP.log.pop(); if (!u) return; if (u.all) RP.edits = u.all; else rpPut(u.key, u.prev); rpSave(); rpOut(); },
+  'ed-clear': () => { rpEdClose(); if (!Object.keys(RP.edits).length) return; rpLog({ all: RP.edits }); RP.edits = {}; rpSave(); rpOut(); toast('Hand edits removed. Tap Undo to bring them back.'); },
+  'ed-keep': el => { const k = el.dataset.key, e = RP.edits[k]; if (!e) return; rpLog({ key: k, prev: { ...e } }); RP.edits[k] = { from: rpAuto[k], to: e.to }; rpSave(); rpOut(); },
+  'ed-drop': el => { const k = el.dataset.key; if (!RP.edits[k]) return; rpLog({ key: k, prev: RP.edits[k] }); rpPut(k, null); rpSave(); rpOut(); },
   set: el => { RP[el.dataset.k] = el.dataset.v; document.querySelectorAll(`[data-rp="set"][data-k="${el.dataset.k}"]`).forEach(b => b.setAttribute('aria-pressed', String(b === el))); rpRefresh(''); },
   'p-add': () => { const id = 'p' + rid(6); RP.players.push({ id, name: '' }); rpRefresh('p'); $('#rp-p-' + id).focus(); },
   'p-del': el => { const id = el.dataset.id, used = RP.rounds.flat().filter(m => m.a === id || m.b === id).length; const go2 = () => { RP.players = RP.players.filter(p => p.id !== id); RP.rounds = RP.rounds.map(ms => ms.filter(m => m.a !== id && m.b !== id)); rpRefresh('pm'); }; if (used) confirmBox(`Remove ${rpName(id) || 'this player'}?`, `Their ${rpPl(used, 'match', 'matches')} will be removed too.`, 'Remove player', go2, true); else go2(); },
@@ -5294,17 +5354,19 @@ const RP_DO = {
   'm-del': el => { RP.rounds[+el.dataset.r].splice(+el.dataset.i, 1); rpRefresh('m'); },
   res: el => { const m = RP.rounds[+el.dataset.r][+el.dataset.i]; m.r = m.r === el.dataset.v ? null : el.dataset.v; RP.playoff = {}; rpRefresh('m'); },
   po: el => { const { k, g, v } = el.dataset, o = RP.playoff[k] && !Array.isArray(RP.playoff[k]) ? RP.playoff[k] : (RP.playoff[k] = {}); o[g] = o[g] === v ? null : v; rpRefresh(''); },
-  new: () => confirmBox('Start a new results PDF?', 'The matches are cleared. The player names, club name and colours stay.', 'Start new', () => { const o = RP; RP = { ...rpNew(o.players), club: o.club, theme: o.theme, layout: o.layout }; rpSave(); mountedKey = null; renderNow(); }, true),
+  new: () => confirmBox('Start a new results PDF?', 'The matches and hand edits are cleared. The player names, club name and colours stay.', 'Start new', () => { const o = RP; RP = { ...rpNew(o.players), club: o.club, theme: o.theme, layout: o.layout }; rpSave(); mountedKey = null; renderNow(); }, true),
   download: () => rpDownload(),
   share: () => rpShare(),
 };
 document.addEventListener('click', e => { const el = e.target.closest('[data-rp]'); if (el && !el.disabled && RP_DO[el.dataset.rp]) RP_DO[el.dataset.rp](el); });
 for (const ev of ['input', 'change']) document.addEventListener(ev, e => {
   const el = e.target, k = el.dataset && el.dataset.rpIn; if (!k) return;
+  if (k === 'edit') { if (rpEd && ev === 'input') rpEdType(el.value); return; }
   if (k === 'player') { const p = RP.players.find(x => x.id === el.dataset.id); if (!p || p.name === el.value) return; p.name = el.value; rpRefresh('m'); }
   else if (k === 'a' || k === 'b') { const m = RP.rounds[+el.dataset.r][+el.dataset.i]; if (!m || m[k] === el.value) return; m[k] = el.value; m.r = null; RP.playoff = {}; rpRefresh('m'); }
   else if (RP[k] !== el.value) { RP[k] = el.value; rpRefresh(''); }
 });
+document.addEventListener('keydown', e => { if (!rpEd || e.target.id !== 'rp-ed-in' || e.isComposing) return; if (e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); rpEdClose(e.key === 'Escape'); rpOut(); } });
 
 /* modal */
 function renderModal(auto) {
